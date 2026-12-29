@@ -11,23 +11,19 @@ export default function WithRealTimeUpdates<
   TVariables = Record<string, unknown>,
 >({
   initialData,
-  token,
   query,
   variables,
   children,
   pageProps,
-  baseEditingUrl,
 }: RealtimeUpdatesProps<PageProps, TResult, TVariables> & {
   children: ContentPage<PageProps, TResult>;
 }) {
+  // If the subscription does not start, or stops, `data` keeps the last content received
   const { data } = useQuerySubscription({
+    channelCreationUrl: '/api/realtime-subscriptions',
     query,
     variables,
-    token,
     initialData,
-    includeDrafts: true,
-    contentLink: 'v1',
-    baseEditingUrl,
   });
 
   if (!data) return null;

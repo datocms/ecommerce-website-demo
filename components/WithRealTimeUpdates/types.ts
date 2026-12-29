@@ -21,8 +21,6 @@ export type RealtimeUpdatesProps<
   pageProps: ResolvedPageProps<PageProps>;
   variables: TVariables;
   query: TadaDocumentNode<TResult, TVariables>;
-  token: string;
-  baseEditingUrl: string;
 };
 
 export type RealtimeUpdatesPage<

@@ -113,7 +113,9 @@ export async function POST(request: Request) {
     const client = buildClient({ apiToken: datocmsApiToken });
     const baseUrl = getSiteUrl();
 
-    if (!(await isSameProject(client, requireEnv('DATOCMS_CMA_TOKEN')))) {
+    if (
+      !(await isSameProject(client, requireEnv('DATOCMS_READONLY_API_TOKEN')))
+    ) {
       return NextResponse.json(
         { success: false, error: 'Invalid token' },
         { status: 401, headers: corsHeaders },

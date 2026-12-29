@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const client = buildClient({
-      apiToken: requireEnv('DATOCMS_CMA_TOKEN'),
+      apiToken: requireEnv('DATOCMS_READONLY_API_TOKEN'),
       environment: sandboxEnvironmentId,
     });
     const item = await client.items.find(itemId);

@@ -1,7 +1,6 @@
 import type { TadaDocumentNode } from 'gql.tada';
 import PageTransition from '@/components/Motion/PageTransition';
 import type { GlobalPageProps, ResolvedPageProps } from '@/lib/globalPageProps';
-import { requireEnv } from '@/lib/requireEnv';
 import type { ContentPage, RealtimeUpdatesPage } from './types';
 
 type Props<PageProps extends GlobalPageProps, TResult, TVariables> = {
@@ -16,7 +15,7 @@ type Props<PageProps extends GlobalPageProps, TResult, TVariables> = {
 
 /**
  * Published: <Content> with the query result. Draft mode: <RealTime>, which re-renders it on
- * DatoCMS real-time updates; the only place the read-only draft token reaches the browser.
+ * DatoCMS real-time updates.
  */
 export default function ContentOrRealTime<
   PageProps extends GlobalPageProps,
@@ -36,8 +35,6 @@ export default function ContentOrRealTime<
     <PageTransition>
       {isDraft ? (
         <RealTime
-          token={requireEnv('DATOCMS_DRAFT_CONTENT_CDA_TOKEN')}
-          baseEditingUrl={requireEnv('DATOCMS_BASE_EDITING_URL')}
           query={query}
           variables={variables}
           initialData={data}

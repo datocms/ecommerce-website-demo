@@ -42,7 +42,7 @@ Once the setup of the project and repo is done, clone the repo locally.
 
 In your DatoCMS' project, go to the **Settings** menu at the top and click **API tokens**.
 
-Create three DatoCMS API tokens: `CDA Only (Published)`, `CDA Only (Draft)`, and `CMA Only (Read)`.
+The site uses a single API token, `Content read-only`. If your project does not have it, create it: it must read published content and drafts from the Content Delivery API, and have read-only access to the Content Management API.
 
 Next, copy the `.env.example` file in this directory to `.env` (which will be ignored by Git):
 
@@ -50,7 +50,9 @@ Next, copy the `.env.example` file in this directory to `.env` (which will be ig
 cp .env.example .env
 ```
 
-and set `DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`, and `DATOCMS_CMA_TOKEN` with the matching token values.
+and set `DATOCMS_READONLY_API_TOKEN` to the value of that token.
+
+> This token also reads drafts, so it stays on the server: never give the variable a `NEXT_PUBLIC_` prefix.
 
 Set `DATOCMS_BASE_EDITING_URL` to your project's admin URL (`https://<project>.admin.datocms.com`) so Visual Editing can open records.
 
@@ -96,8 +98,8 @@ app/
     error.tsx               error page, in English
   global-error.tsx          error page for failures in the root layout, in English
   sitemap.ts, robots.ts     sitemap.xml and robots.txt
-  api/                      draft mode, Web Previews links, cache revalidation,
-                            SEO analysis, post-install setup, product slug map
+  api/                      draft mode, real-time updates, Web Previews links, cache
+                            revalidation, SEO analysis, post-install setup, product slug map
 components/
   Common/                   generic building blocks: demo action button, drawer, section
                             title, social link, optional link (a CMS link that may have no
@@ -181,7 +183,9 @@ The stores page draws its map in `StoreMap.tsx`, a Leaflet map that loads only w
 
 Editors reach draft mode in two ways. The Web Previews plugin, which `/api/post-install` installs, asks `/api/draft/preview-links` for a record's links (`recordToWebsiteRoute()` in `lib/datocms/` maps the record to its page) and opens `/api/draft/enable?token=…`. The toggle at the bottom right of every page (`components/DraftMode/DraftModeToggle.tsx`, mounted in `app/[lng]/layout.tsx`) asks for `DRAFT_SECRET_TOKEN` and calls the same route. `/api/draft/enable` and `/api/draft/disable` switch Next.js draft mode on and off.
 
-In draft mode `queryDatoCMS()` uses the draft token, skips the cache and asks for Content Link metadata. `ContentOrRealTime` renders `RealTime.tsx`, and `app/[lng]/layout.tsx` mounts the `ContentLink` overlay, so clicking a piece of text opens its record in DatoCMS. Draft strings carry invisible stega characters for that overlay, so the code calls `stripStega()` before it uses a text value as a URL, a comparison key or an attribute; `linkHref()` (`lib/datocms/linkHref.ts`) does it for a link's `page`. Slug fields never carry stega, so product links (`productPath()` in `lib/routes.ts`) use the slug as is.
+In draft mode `queryDatoCMS()` sets `includeDrafts`, skips the cache and asks for Content Link metadata. `ContentOrRealTime` renders `RealTime.tsx`, and `app/[lng]/layout.tsx` mounts the `ContentLink` overlay, so clicking a piece of text opens its record in DatoCMS. Draft strings carry invisible stega characters for that overlay, so the code calls `stripStega()` before it uses a text value as a URL, a comparison key or an attribute; `linkHref()` (`lib/datocms/linkHref.ts`) does it for a link's `page`. Slug fields never carry stega, so product links (`productPath()` in `lib/routes.ts`) use the slug as is.
+
+`RealTime.tsx` subscribes through `/api/realtime-subscriptions`, which opens the channel with the API token and gives the browser only its URL. The route returns drafts only when the request has a draft mode session.
 
 ### Locales
 
@@ -220,7 +224,7 @@ Motion lives in two places, `styles/` and `components/Motion/`:
 
 ## Updating the GraphQL schema
 
-The types of every query come from the DatoCMS schema saved in `schema.graphql`. When you change models or fields in your DatoCMS project, make sure `DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN` is set in your `.env` file and run:
+The types of every query come from the DatoCMS schema saved in `schema.graphql`. When you change models or fields in your DatoCMS project, make sure `DATOCMS_READONLY_API_TOKEN` is set in your `.env` file and run:
 
 ```bash
 npm run generate-schema
